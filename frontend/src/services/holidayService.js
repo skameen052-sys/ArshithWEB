@@ -1,19 +1,45 @@
-import api from './api';
+import {
+  collection,
+  doc,
+  getDocs,
+  setDoc,
+  updateDoc,
+  deleteDoc,
+  serverTimestamp,
+} from 'firebase/firestore';
+import { db } from '../firebase/firebaseConfig';
 
 /**
  * HolidayService - Company Holidays Management
- * Connected to FastAPI backend and PostgreSQL persistence
+ * Pure Firestore Client SDK Implementation
+ * Parity with Android App (holidays collection)
  */
 export const holidayService = {
   /**
    * Fetch company holidays
    */
-  async getHolidays(params = {}) {
+  async getHolidays() {
+    if (!db) return [];
     try {
-      const response = await api.get('/api/holidays', { params });
-      return response.data;
-    } catch (error) {
-      throw new Error(error.response?.data?.detail || error.response?.data?.message || 'Could not fetch holidays');
+      const snap = await getDocs(collection(db, 'holidays'));
+      const list = [];
+      snap.forEach((d) => {
+        const data = d.data();
+        list.push({
+          id: d.id,
+          name: data.name || data.holidayName || '',
+          holidayName: data.name || data.holidayName || '',
+          date: data.date || '',
+          description: data.description || '',
+          type: data.type || 'Company Holiday',
+          ...data,
+        });
+      });
+      list.sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+      return list;
+    } catch (err) {
+      console.error('[HolidayService] getHolidays error:', err);
+      return [];
     }
   },
 
@@ -21,41 +47,47 @@ export const holidayService = {
    * Add a new holiday (Admin only)
    */
   async addHoliday(payload) {
-    try {
-      const response = await api.post('/api/holidays', {
-        name: payload.name,
-        date: payload.date,
-        description: payload.description || 'Company observed holiday.',
-        type: payload.type || 'National Holiday',
-      });
-      return response.data;
-    } catch (error) {
-      throw new Error(error.response?.data?.detail || error.response?.data?.message || 'Could not create holiday');
-    }
+    if (!db) throw new Error('Firestore not initialized');
+    const colRef = collection(db, 'holidays');
+    const docId = payload.date || String(Date.now());
+    const docRef = doc(colRef, docId);
+
+    const data = {
+      id: docId,
+      name: payload.name,
+      holidayName: payload.name,
+      date: payload.date,
+      description: payload.description || 'Company observed holiday.',
+      type: payload.type || 'National Holiday',
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp(),
+    };
+
+    await setDoc(docRef, data);
+    return data;
   },
 
   /**
    * Update holiday (Admin only)
    */
   async updateHoliday(holidayId, payload) {
-    try {
-      const response = await api.patch(`/api/holidays/${holidayId}`, payload);
-      return response.data;
-    } catch (error) {
-      throw new Error(error.response?.data?.detail || error.response?.data?.message || 'Could not update holiday');
-    }
+    if (!db) throw new Error('Firestore not initialized');
+    const docRef = doc(db, 'holidays', holidayId);
+    const updateData = {
+      ...payload,
+      updatedAt: serverTimestamp(),
+    };
+    await updateDoc(docRef, updateData);
+    return { success: true, id: holidayId, ...updateData };
   },
 
   /**
    * Delete holiday (Admin only)
    */
   async deleteHoliday(holidayId) {
-    try {
-      const response = await api.delete(`/api/holidays/${holidayId}`);
-      return response.data;
-    } catch (error) {
-      throw new Error(error.response?.data?.detail || error.response?.data?.message || 'Could not delete holiday');
-    }
+    if (!db) throw new Error('Firestore not initialized');
+    await deleteDoc(doc(db, 'holidays', holidayId));
+    return { success: true, id: holidayId };
   },
 };
 

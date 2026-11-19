@@ -1,19 +1,75 @@
-import api from './api';
+import {
+  collection,
+  doc,
+  getDoc,
+  getDocs,
+  setDoc,
+  updateDoc,
+  deleteDoc,
+  query,
+  where,
+  orderBy,
+  serverTimestamp,
+} from 'firebase/firestore';
+import { db, auth } from '../firebase/firebaseConfig';
 
 /**
  * EmployeeService - Directory & Profile
- * Direct HTTP REST API integration with FastAPI and PostgreSQL
+ * Pure Firestore Client SDK Implementation
  */
 export const employeeService = {
   /**
-   * Fetch registered employees from PostgreSQL
+   * Fetch registered employees from Firestore
    */
   async getEmployees(params = {}) {
+    if (!db) return [];
     try {
-      const response = await api.get('/api/employees', { params });
-      return response.data;
-    } catch (error) {
-      throw new Error(error.response?.data?.detail || error.response?.data?.message || 'Could not fetch employees');
+      const colRef = collection(db, 'employees');
+      const snapshot = await getDocs(colRef);
+      const employees = [];
+
+      snapshot.forEach((d) => {
+        const data = d.data();
+        employees.push({
+          id: d.id,
+          employeeId: data.employeeId || data.employee_id || d.id,
+          name: data.name || data.fullName || data.full_name || 'Employee',
+          fullName: data.name || data.fullName || data.full_name || 'Employee',
+          email: data.email || '',
+          department: data.department || 'Operations',
+          designation: data.designation || data.role || 'Staff',
+          role: data.role || 'employee',
+          status: data.status || 'Active',
+          workMode: data.workMode || data.work_mode || 'WFO',
+          joiningDate: data.joiningDate || data.joining_date || '',
+          phone: data.phone || data.mobile || '',
+          ...data,
+        });
+      });
+
+      // Filter by search / department / status if supplied
+      const search = (params.search || '').trim().toLowerCase();
+      const dept = (params.department || '').trim().toLowerCase();
+      const status = (params.status || '').trim().toLowerCase();
+
+      return employees.filter((emp) => {
+        if (search) {
+          const matchName = String(emp.name).toLowerCase().includes(search);
+          const matchEmail = String(emp.email).toLowerCase().includes(search);
+          const matchId = String(emp.employeeId).toLowerCase().includes(search);
+          if (!matchName && !matchEmail && !matchId) return false;
+        }
+        if (dept && dept !== 'all' && String(emp.department).toLowerCase() !== dept) {
+          return false;
+        }
+        if (status && status !== 'all' && String(emp.status).toLowerCase() !== status) {
+          return false;
+        }
+        return true;
+      });
+    } catch (err) {
+      console.error('[EmployeeService] getEmployees error:', err);
+      return [];
     }
   },
 
@@ -21,70 +77,98 @@ export const employeeService = {
    * Add new employee record (Admin only)
    */
   async addEmployee(employeeData) {
-    try {
-      const response = await api.post('/api/employees', employeeData);
-      return response.data;
-    } catch (error) {
-      throw new Error(error.response?.data?.detail || error.response?.data?.message || 'Failed to add employee');
-    }
+    if (!db) throw new Error('Firestore not initialized');
+    const docId = employeeData.uid || employeeData.employeeId || employeeData.id || String(Date.now());
+    const docRef = doc(db, 'employees', docId);
+
+    const payload = {
+      ...employeeData,
+      employeeId: employeeData.employeeId || docId,
+      status: employeeData.status || 'Active',
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp(),
+    };
+
+    await setDoc(docRef, payload, { merge: true });
+    return { id: docId, ...payload };
   },
 
   /**
    * Update employee record
    */
   async updateEmployee(employeeId, data) {
-    try {
-      const response = await api.patch(`/api/employees/${employeeId}`, data);
-      return response.data;
-    } catch (error) {
-      throw new Error(error.response?.data?.detail || error.response?.data?.message || 'Failed to update employee');
+    if (!db) throw new Error('Firestore not initialized');
+    // First try finding doc by ID
+    let docRef = doc(db, 'employees', employeeId);
+    let snap = await getDoc(docRef);
+
+    if (!snap.exists()) {
+      // Find by employeeId field
+      const q = query(collection(db, 'employees'), where('employeeId', '==', employeeId));
+      const res = await getDocs(q);
+      if (!res.empty) {
+        docRef = res.docs[0].ref;
+      }
     }
+
+    const payload = {
+      ...data,
+      updatedAt: serverTimestamp(),
+    };
+
+    await updateDoc(docRef, payload);
+    return { id: docRef.id, ...payload };
   },
 
   /**
    * Delete an employee (Admin only)
    */
   async deleteEmployee(employeeId) {
-    try {
-      const response = await api.delete(`/api/employees/${employeeId}`);
-      return response.data;
-    } catch (error) {
-      throw new Error(error.response?.data?.detail || error.response?.data?.message || 'Failed to delete employee');
-    }
+    if (!db) throw new Error('Firestore not initialized');
+    const docRef = doc(db, 'employees', employeeId);
+    await deleteDoc(docRef);
+    return { success: true };
   },
 
   /**
-   * Fetch employee profile by ID or current employee profile
+   * Fetch employee profile by ID or current logged-in employee profile
    */
   async getProfile(employeeId) {
-    try {
-      if (!employeeId || employeeId === 'me') {
-        const response = await api.get('/api/employees/me');
-        return response.data;
-      }
-      const response = await api.get(`/api/employees/${employeeId}`);
-      return response.data;
-    } catch (error) {
-      throw new Error(error.response?.data?.detail || error.response?.data?.message || 'Could not fetch profile');
+    const user = auth.currentUser;
+    const targetUid = (!employeeId || employeeId === 'me') ? user?.uid : employeeId;
+    if (!targetUid || !db) return null;
+
+    // Check employees collection
+    const empDoc = await getDoc(doc(db, 'employees', targetUid));
+    if (empDoc.exists()) {
+      return { id: empDoc.id, ...empDoc.data() };
     }
+
+    // Check users collection
+    const userDoc = await getDoc(doc(db, 'users', targetUid));
+    if (userDoc.exists()) {
+      return { id: userDoc.id, ...userDoc.data() };
+    }
+
+    // Check admins collection
+    const adminDoc = await getDoc(doc(db, 'admins', targetUid));
+    if (adminDoc.exists()) {
+      return { id: adminDoc.id, ...adminDoc.data() };
+    }
+
+    return null;
   },
 
   /**
    * Update current employee profile
    */
   async updateMyProfile(data) {
-    try {
-      const response = await api.patch('/api/employees/me', data);
-      return response.data;
-    } catch (error) {
-      throw new Error(error.response?.data?.detail || error.response?.data?.message || 'Could not update profile');
-    }
+    const user = auth.currentUser;
+    if (!user) throw new Error('Not authenticated');
+    return this.updateEmployee(user.uid, data);
   },
 };
 
-/**
- * Backwards compatibility helper for components
- */
 export const getStoredEmployees = async () => {
   try {
     return await employeeService.getEmployees();
@@ -94,12 +178,7 @@ export const getStoredEmployees = async () => {
 };
 
 export const saveStoredEmployee = async (employee) => {
-  try {
-    return await employeeService.addEmployee(employee);
-  } catch (err) {
-    console.error('Failed to save employee to backend', err);
-    throw err;
-  }
+  return await employeeService.addEmployee(employee);
 };
 
 export default employeeService;

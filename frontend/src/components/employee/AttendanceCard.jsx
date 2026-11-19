@@ -204,93 +204,97 @@ export default function AttendanceCard() {
     return () => clearInterval(timer);
   }, []);
 
+  const applyStatusData = (data) => {
+    if (!data) return;
+
+    setRecordId(data.id || null);
+    if (data.isCheckedIn || data.isCompleted) {
+      // Once checked in or completed, lock to the recorded work mode
+      const recordedMode = data.workMode && data.workMode !== '--' ? data.workMode : 'WFO';
+      setWorkMode(recordedMode);
+    } else {
+      // If not checked in, check saved user preference from localStorage or backend default
+      try {
+        const savedPref = localStorage.getItem('arshith_employee_preferred_work_mode');
+        if (savedPref === 'WFH' || savedPref === 'WFO') {
+          setWorkMode(savedPref);
+        } else {
+          const effectiveMode = data.authorizedWorkMode || (data.workMode && data.workMode !== '--' ? data.workMode : 'WFO');
+          setWorkMode(effectiveMode);
+        }
+      } catch (e) {
+        const effectiveMode = data.authorizedWorkMode || (data.workMode && data.workMode !== '--' ? data.workMode : 'WFO');
+        setWorkMode(effectiveMode);
+      }
+    }
+    setCheckInTime(formatDisplayTime(data.checkInTime) || '--');
+    setCheckOutTime(formatDisplayTime(data.checkOutTime) || '--');
+    setHasCheckInPhoto(Boolean(data.hasCheckInPhoto));
+    setGpsLatitude(data.checkInLatitude ?? null);
+    setGpsLongitude(data.checkInLongitude ?? null);
+    setGpsAccuracy(data.checkInLocationAccuracy ?? null);
+
+    const isRecordLate = Boolean(data.isLate);
+    setIsLate(isRecordLate);
+    setLateReason(data.lateReason || null);
+    setLateReasonStatus(
+      data.lateReasonStatus || (isRecordLate ? (data.lateReason ? 'SUBMITTED' : 'PENDING') : 'NOT_REQUIRED')
+    );
+    setLateReasonSubmittedAt(data.lateReasonSubmittedAt || null);
+
+    if (data.isCompleted) {
+      // Attendance completed and locked for today
+      setIsCompleted(true);
+      setIsCheckedIn(false);
+      setCheckInDateObj(null);
+      setStatus('Completed');
+      const hasValidDur = data.workingDuration && data.workingDuration !== '--' && data.workingDuration !== 'In Progress';
+      if (hasValidDur) {
+        setWorkingDuration(data.workingDuration);
+      } else {
+        const parsedIn = parseAttendanceDateTime(data.checkInTimestamp, data.checkInTime, data.date);
+        const parsedOut = parseAttendanceDateTime(data.checkOutTimestamp, data.checkOutTime, data.date);
+        if (parsedIn && parsedOut) {
+          setWorkingDuration(formatSummaryHrsMins(parsedOut.getTime() - parsedIn.getTime()));
+        } else {
+          setWorkingDuration('--');
+        }
+      }
+    } else if (data.isCheckedIn) {
+      // Active check-in state
+      setIsCompleted(false);
+      setIsCheckedIn(true);
+      setStatus(data.status || 'Present');
+
+      const parsedIn = parseAttendanceDateTime(data.checkInTimestamp, data.checkInTime, data.date);
+      if (parsedIn) {
+        setCheckInDateObj(parsedIn);
+        setWorkingDuration(formatElapsedHms(Date.now() - parsedIn.getTime()));
+      } else {
+        setCheckInDateObj(null);
+        const fallbackDur = data.workingDuration && data.workingDuration !== 'In Progress' ? data.workingDuration : '--';
+        setWorkingDuration(fallbackDur);
+      }
+    } else {
+      // Not checked in yet
+      setIsCompleted(false);
+      setIsCheckedIn(false);
+      setCheckInDateObj(null);
+      setStatus('Not Checked In');
+      setWorkingDuration('--');
+    }
+
+    // Persist latest authoritative state to cache for instant rendering
+    try {
+      localStorage.setItem(`arshith_attendance_cache_${data.date || todayIso}`, JSON.stringify(data));
+    } catch (_) {}
+  };
+
   // Fetch today's authoritative attendance status from backend
   const fetchTodayStatus = async () => {
     try {
       const data = await attendanceService.getTodayStatus();
-      if (!data) return;
-
-      setRecordId(data.id || null);
-      if (data.isCheckedIn || data.isCompleted) {
-        // Once checked in or completed, lock to the recorded work mode
-        const recordedMode = data.workMode && data.workMode !== '--' ? data.workMode : 'WFO';
-        setWorkMode(recordedMode);
-      } else {
-        // If not checked in, check saved user preference from localStorage or backend default
-        try {
-          const savedPref = localStorage.getItem('arshith_employee_preferred_work_mode');
-          if (savedPref === 'WFH' || savedPref === 'WFO') {
-            setWorkMode(savedPref);
-          } else {
-            const effectiveMode = data.authorizedWorkMode || (data.workMode && data.workMode !== '--' ? data.workMode : 'WFO');
-            setWorkMode(effectiveMode);
-          }
-        } catch (e) {
-          const effectiveMode = data.authorizedWorkMode || (data.workMode && data.workMode !== '--' ? data.workMode : 'WFO');
-          setWorkMode(effectiveMode);
-        }
-      }
-      setCheckInTime(formatDisplayTime(data.checkInTime) || '--');
-      setCheckOutTime(formatDisplayTime(data.checkOutTime) || '--');
-      setHasCheckInPhoto(Boolean(data.hasCheckInPhoto));
-      setGpsLatitude(data.checkInLatitude ?? null);
-      setGpsLongitude(data.checkInLongitude ?? null);
-      setGpsAccuracy(data.checkInLocationAccuracy ?? null);
-
-      const isRecordLate = Boolean(data.isLate);
-      setIsLate(isRecordLate);
-      setLateReason(data.lateReason || null);
-      setLateReasonStatus(
-        data.lateReasonStatus || (isRecordLate ? (data.lateReason ? 'SUBMITTED' : 'PENDING') : 'NOT_REQUIRED')
-      );
-      setLateReasonSubmittedAt(data.lateReasonSubmittedAt || null);
-
-      if (data.isCompleted) {
-        // Attendance completed and locked for today
-        setIsCompleted(true);
-        setIsCheckedIn(false);
-        setCheckInDateObj(null);
-        setStatus('Completed');
-        const hasValidDur = data.workingDuration && data.workingDuration !== '--' && data.workingDuration !== 'In Progress';
-        if (hasValidDur) {
-          setWorkingDuration(data.workingDuration);
-        } else {
-          const parsedIn = parseAttendanceDateTime(data.checkInTimestamp, data.checkInTime, data.date);
-          const parsedOut = parseAttendanceDateTime(data.checkOutTimestamp, data.checkOutTime, data.date);
-          if (parsedIn && parsedOut) {
-            setWorkingDuration(formatSummaryHrsMins(parsedOut.getTime() - parsedIn.getTime()));
-          } else {
-            setWorkingDuration('--');
-          }
-        }
-      } else if (data.isCheckedIn) {
-        // Active check-in state
-        setIsCompleted(false);
-        setIsCheckedIn(true);
-        setStatus(data.status || 'Present');
-
-        const parsedIn = parseAttendanceDateTime(data.checkInTimestamp, data.checkInTime, data.date);
-        if (parsedIn) {
-          setCheckInDateObj(parsedIn);
-          setWorkingDuration(formatElapsedHms(Date.now() - parsedIn.getTime()));
-        } else {
-          setCheckInDateObj(null);
-          const fallbackDur = data.workingDuration && data.workingDuration !== 'In Progress' ? data.workingDuration : '--';
-          setWorkingDuration(fallbackDur);
-        }
-      } else {
-        // Not checked in yet
-        setIsCompleted(false);
-        setIsCheckedIn(false);
-        setCheckInDateObj(null);
-        setStatus('Not Checked In');
-        setWorkingDuration('--');
-      }
-
-      // Persist latest authoritative state to cache for instant rendering
-      try {
-        localStorage.setItem(`arshith_attendance_cache_${data.date || todayIso}`, JSON.stringify(data));
-      } catch (_) {}
+      applyStatusData(data);
     } catch (err) {
       console.warn('Could not fetch today attendance status from backend', err);
     }
@@ -298,6 +302,16 @@ export default function AttendanceCard() {
 
   useEffect(() => {
     fetchTodayStatus();
+
+    // Real-time listener for instant sync between Android App and Web
+    let unsubscribe = null;
+    try {
+      unsubscribe = attendanceService.subscribeTodayStatus(currentUser?.uid, (data) => {
+        applyStatusData(data);
+      });
+    } catch (e) {
+      console.warn('[AttendanceCard] could not subscribe to live status:', e);
+    }
 
     // Fast polling every 10 seconds for live attendance sync across mobile/web
     const pollTimer = setInterval(() => {
@@ -318,11 +332,12 @@ export default function AttendanceCard() {
     window.addEventListener('focus', handleFocus);
 
     return () => {
+      if (unsubscribe) unsubscribe();
       clearInterval(pollTimer);
       document.removeEventListener('visibilitychange', handleVisibility);
       window.removeEventListener('focus', handleFocus);
     };
-  }, []);
+  }, [currentUser?.uid]);
 
   // Live Working Duration counter when checked in
   useEffect(() => {

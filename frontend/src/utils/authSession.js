@@ -15,28 +15,9 @@ let redirectingToLogin = false;
 
 export function getApiBaseUrl() {
   const envUrl = import.meta.env.VITE_API_BASE_URL;
-  const isBrowser = typeof window !== 'undefined';
-  const isLocalHost = isBrowser && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1');
-
   if (envUrl && typeof envUrl === 'string' && envUrl.trim()) {
-    const trimmed = envUrl.trim().replace(/\/+$/, '');
-    const isEnvLocal = trimmed.includes('localhost') || trimmed.includes('127.0.0.1');
-    // If we are in production on a real domain, ignore localhost/127.0.0.1 baked in from local .env
-    if (isBrowser && !isLocalHost && isEnvLocal) {
-      return '';
-    }
-    return trimmed;
+    return envUrl.trim().replace(/\/+$/, '');
   }
-
-  if (isBrowser) {
-    if (window.location.port === '8000') {
-      return '';
-    }
-    if (isLocalHost) {
-      return 'http://localhost:8000';
-    }
-  }
-
   return '';
 }
 

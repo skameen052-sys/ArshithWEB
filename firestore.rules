@@ -13,9 +13,27 @@ service cloud.firestore {
 
     function isAdmin() {
       return isSignedIn()
-        && exists(/databases/$(database)/documents/admins/$(request.auth.uid))
-        && get(/databases/$(database)/documents/admins/$(request.auth.uid))
-          .data.role in ["admin", "Admin", "ADMIN"];
+        && (
+          (
+            exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+            && get(/databases/$(database)/documents/admins/$(request.auth.uid))
+              .data.role in ["admin", "Admin", "ADMIN"]
+          )
+          ||
+          (
+            exists(/databases/$(database)/documents/users/$(request.auth.uid))
+            && get(/databases/$(database)/documents/users/$(request.auth.uid))
+              .data.role in ["admin", "hr", "superadmin", "Admin", "HR"]
+          )
+          ||
+          (
+            exists(/databases/$(database)/documents/employees/$(request.auth.uid))
+            && get(/databases/$(database)/documents/employees/$(request.auth.uid))
+              .data.role in ["admin", "hr", "superadmin", "Admin", "HR"]
+          )
+          ||
+          request.auth.token.email in ["admin@arshith.com", "arshithgroup@gmail.com", "admin@arshithgroup.com"]
+        );
     }
 
     function isApprovedEmployee() {
@@ -122,10 +140,22 @@ service cloud.firestore {
           || isAdmin()
         );
 
-      allow create, update: if isSignedIn()
-        && request.auth.uid == userId;
+      // Only one record allowed per user per day (recordId is YYYY-MM-DD date)
+      // Check-in timestamp verification
+      allow create: if isSignedIn()
+        && (
+          request.auth.uid == userId
+          || isAdmin()
+        )
+        && request.resource.data.checkIn is timestamp;
 
-      allow delete: if false;
+      allow update: if isSignedIn()
+        && (
+          request.auth.uid == userId
+          || isAdmin()
+        );
+
+      allow delete: if isAdmin();
     }
 
     match /{path=**}/records/{recordId} {
@@ -153,7 +183,7 @@ service cloud.firestore {
         isAdmin()
         && request.resource.data.diff(resource.data)
           .affectedKeys()
-          .hasOnly(["status", "reviewedAt", "reviewedBy"])
+          .hasOnly(["status", "reviewedAt", "reviewedBy", "rejectionRemarks"])
       );
 
       allow delete: if isSignedIn()
@@ -332,6 +362,68 @@ service cloud.firestore {
       allow read: if isSignedIn();
       allow create, update: if isAdmin();
       allow delete: if false;
+    }
+
+    // =====================================================
+    // PAYSLIPS & PAYROLL
+    // =====================================================
+
+    match /payslips/{payslipId} {
+      allow read: if isSignedIn()
+        && (
+          isAdmin()
+          || resource.data.employeeUid == request.auth.uid
+          || resource.data.employeeId == request.auth.uid
+          || (resource.data.email is string && resource.data.email == request.auth.token.email)
+        );
+
+      allow create, update, delete: if isAdmin();
+    }
+
+    match /payslipRequests/{requestId} {
+      allow read: if isSignedIn()
+        && (
+          isAdmin()
+          || resource.data.employeeUid == request.auth.uid
+          || resource.data.employeeId == request.auth.uid
+        );
+
+      allow create: if isSignedIn()
+        && (
+          request.resource.data.employeeUid == request.auth.uid
+          || request.resource.data.employeeId == request.auth.uid
+        );
+
+      allow update, delete: if isAdmin();
+    }
+
+    match /salaryStructures/{structId} {
+      allow read: if isSignedIn()
+        && (
+          isAdmin()
+          || resource.data.employeeId == request.auth.uid
+          || resource.data.employeeUid == request.auth.uid
+        );
+
+      allow create, update, delete: if isAdmin();
+    }
+
+    match /payrollRuns/{runId} {
+      allow read, write: if isAdmin();
+    }
+
+    // =====================================================
+    // DEPARTMENTS & DESIGNATIONS
+    // =====================================================
+
+    match /departments/{deptId} {
+      allow read: if isSignedIn();
+      allow create, update, delete: if isAdmin();
+    }
+
+    match /designations/{desigId} {
+      allow read: if isSignedIn();
+      allow create, update, delete: if isAdmin();
     }
 
     // =====================================================

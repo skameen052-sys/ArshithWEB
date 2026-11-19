@@ -1,10 +1,12 @@
 import {
   signInWithEmailAndPassword,
+  createUserWithEmailAndPassword,
   signOut as firebaseSignOut,
   onAuthStateChanged,
   sendPasswordResetEmail,
 } from 'firebase/auth';
 import { auth } from './firebaseConfig';
+export { auth };
 
 /**
  * Firebase Authentication Helper for Arshith Connect
@@ -18,6 +20,24 @@ export const loginWithFirebase = async (email, password) => {
       signInWithEmailAndPassword(auth, email.trim(), password),
       timeoutPromise,
     ]);
+    const token = await userCredential.user.getIdToken();
+    return {
+      user: userCredential.user,
+      token,
+      error: null,
+    };
+  } catch (err) {
+    return {
+      user: null,
+      token: null,
+      error: err,
+    };
+  }
+};
+
+export const registerWithFirebase = async (email, password) => {
+  try {
+    const userCredential = await createUserWithEmailAndPassword(auth, email.trim(), password);
     const token = await userCredential.user.getIdToken();
     return {
       user: userCredential.user,

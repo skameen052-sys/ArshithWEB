@@ -23,6 +23,7 @@ import {
 import BrandLogo from '../common/BrandLogo';
 import { chatService } from '../../services/chatService';
 import api from '../../services/api';
+import employeeService from '../../services/employeeService';
 
 /**
  * EmployeeSidebarDrawer - Left-side slide-over navigation drawer
@@ -56,10 +57,10 @@ export default function EmployeeSidebarDrawer({ isOpen, onClose }) {
       try {
         const token = localStorage.getItem('arshith_auth_token');
         if (!token) return;
-        const res = await api.get('/api/employees/me');
-        if (res.data && isMounted) {
+        const profile = await employeeService.getProfile('me');
+        if (profile && isMounted) {
           setCurrentUser((prev) => {
-            const merged = { ...(prev || {}), ...res.data };
+            const merged = { ...(prev || {}), ...profile };
             try {
               localStorage.setItem('arshith_user', JSON.stringify(merged));
             } catch {}

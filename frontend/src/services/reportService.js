@@ -1,34 +1,39 @@
-import api from './api';
+import attendanceService from './attendanceService';
 
 /**
  * ReportService - Attendance Summaries & Analytics
- * Connected to FastAPI backend with PostgreSQL aggregation
+ * Pure Firestore Client SDK Implementation
  */
 export const reportService = {
   /**
    * Get calculated monthly attendance percentages, on-time rates, and department metrics
    */
-  async getMonthlySummary(month = 'October 2026') {
-    try {
-      const response = await api.get('/api/reports/monthly', {
-        params: { month },
-      });
-      return response.data;
-    } catch (error) {
-      console.warn('Could not fetch monthly summary from API, using fallback', error);
+  async getMonthlySummary(month = null) {
+    const rep = await attendanceService.getMonthlyReport({ month });
+    if (!rep) {
       return {
-        month,
+        month: month || new Date().toISOString().slice(0, 7),
         totalWorkingDays: 22,
-        averageAttendanceRate: '94.2%',
-        onTimeRate: '88.5%',
-        departmentSummaries: [
-          { department: 'Engineering', presentAvg: '96%', lateCount: 3, wfhCount: 18 },
-          { department: 'Design', presentAvg: '94%', lateCount: 2, wfhCount: 12 },
-          { department: 'Operations', presentAvg: '92%', lateCount: 5, wfhCount: 6 },
-          { department: 'HR & Admin', presentAvg: '98%', lateCount: 1, wfhCount: 4 },
-        ],
+        averageAttendanceRate: '100%',
+        onTimeRate: '100%',
+        departmentSummaries: [],
       };
     }
+
+    const totalPresent = rep.summary?.present || 0;
+    const totalWorking = rep.totalWorkingDays * (rep.employees?.length || 1);
+    const avgRate = totalWorking > 0 ? `${Math.min(100, Math.round((totalPresent / totalWorking) * 100))}%` : '100%';
+
+    return {
+      month: rep.monthName || rep.month,
+      totalWorkingDays: rep.totalWorkingDays,
+      averageAttendanceRate: avgRate,
+      onTimeRate: rep.summary?.late ? `${Math.max(0, 100 - rep.summary.late)}%` : '100%',
+      departmentSummaries: [
+        { department: 'Operations', presentAvg: avgRate, lateCount: rep.summary?.late || 0, wfhCount: rep.summary?.wfh || 0 },
+      ],
+      ...rep,
+    };
   },
 };
 
