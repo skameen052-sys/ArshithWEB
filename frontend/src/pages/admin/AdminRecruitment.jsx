@@ -21,8 +21,8 @@ export default function AdminRecruitment() {
 
   const [jobForm, setJobForm] = useState({
     title: '',
-    department: 'Web Developer',
-    location: 'HQ Office',
+    department: '',
+    location: '',
     employment_type: 'Full-time',
     vacancies: 2,
     description: '',
@@ -43,7 +43,7 @@ export default function AdminRecruitment() {
   const [convertForm, setConvertForm] = useState({
     employee_id: '',
     designation: '',
-    department: 'Web Developer',
+    department: '',
     joining_date: new Date().toISOString().split('T')[0],
     basic_salary: 25000,
     hra: 10000,

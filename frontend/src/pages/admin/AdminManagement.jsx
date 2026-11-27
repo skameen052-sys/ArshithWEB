@@ -22,7 +22,7 @@ export default function AdminManagement() {
 
   const managementModules = [
     { title: 'Attendance', desc: 'Manage daily check-ins, logs, and work modes', icon: CalendarCheck, path: '/admin/attendance', color: 'green', badge: 'Daily' },
-    { title: 'Leave Management', desc: 'Review, approve, or reject employee leave requests', icon: CalendarOff, path: '/admin/leaves', color: 'green', badge: '3 Pending' },
+    { title: 'Leave Management', desc: 'Review, approve, or reject employee leave requests', icon: CalendarOff, path: '/admin/leaves', color: 'green', badge: 'Requests' },
     { title: 'Holiday Management', desc: 'Schedule and publish annual company holidays', icon: Sun, path: '/admin/holidays', color: 'orange', badge: 'Annual' },
     { title: 'Meeting Management', desc: 'Organize video meetings and team standups', icon: Video, path: '/admin/meetings', color: 'blue', badge: 'Active' },
     { title: 'Announcements', desc: 'Broadcast notices and critical updates to staff', icon: Megaphone, path: '/admin/announcements', color: 'purple', badge: 'Broadcast' },

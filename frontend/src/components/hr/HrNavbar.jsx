@@ -39,7 +39,7 @@ export default function HrNavbar({ onToggleSidebar }) {
   })();
   const [imgError, setImgError] = useState(false);
   const hrName = storedUser?.name || storedUser?.fullName || 'HR Manager';
-  const hrEmail = storedUser?.email || 'hr@arshith.com';
+  const hrEmail = storedUser?.email || '';
   const hrPhoto = storedUser?.photoUrl || storedUser?.profile_photo || storedUser?.profilePhoto || storedUser?.avatar || '';
 
   return (

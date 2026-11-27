@@ -98,7 +98,7 @@ export default function HrDashboard() {
 
   const storedUser = authService.getCurrentUser();
   const hrName = storedUser?.name || storedUser?.fullName || 'HR Manager';
-  const hrEmail = storedUser?.email || 'hr@arshith.com';
+  const hrEmail = storedUser?.email || '';
 
   const pendingAdvancesCount = loans.filter((l) => l.status === 'PENDING').length;
   const activeDisbursedCount = loans.filter((l) => l.status === 'APPROVED' || l.status === 'DISBURSED' || l.status === 'ACTIVE').length;

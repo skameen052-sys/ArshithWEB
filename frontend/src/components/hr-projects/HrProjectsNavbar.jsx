@@ -39,7 +39,7 @@ export default function HrProjectsNavbar({ onToggleSidebar }) {
   })();
   const [imgError, setImgError] = useState(false);
   const hrName = storedUser?.name || storedUser?.fullName || 'Project HR Lead';
-  const hrEmail = storedUser?.email || 'project.hr@arshith.com';
+  const hrEmail = storedUser?.email || '';
   const hrPhoto = storedUser?.photoUrl || storedUser?.profile_photo || storedUser?.profilePhoto || storedUser?.avatar || '';
 
   return (

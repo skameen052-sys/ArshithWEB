@@ -85,11 +85,11 @@ export default function AdminMeetingManagement() {
   // Form states
   const [title, setTitle] = useState('');
   const [date, setDate] = useState('');
-  const [startTime, setStartTime] = useState('10:00');
-  const [endTime, setEndTime] = useState('11:00');
+  const [startTime, setStartTime] = useState('');
+  const [endTime, setEndTime] = useState('');
   const [description, setDescription] = useState('');
   const [organizer, setOrganizer] = useState(() => getAdminIdentity());
-  const [room, setRoom] = useState('Google Meet');
+  const [room, setRoom] = useState('');
 
   // Recipient selection states (Screenshots 2, 3, 4)
   const [recipientType, setRecipientType] = useState('All Employees'); // 'All Employees' | 'Selected Members'

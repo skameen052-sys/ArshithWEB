@@ -16,8 +16,8 @@ export default function AdminPerformance() {
 
   const [reviewForm, setReviewForm] = useState({
     employee_id: '',
-    review_period: 'Annual 2026',
-    rating: 4.5,
+    review_period: '',
+    rating: 5,
     strengths: 'Outstanding system delivery and cross-team collaboration.',
     areas_for_improvement: 'Continue mentoring junior engineers.',
     manager_feedback: 'Consistently exceeded sprint goals and maintained 99.9% uptime.',

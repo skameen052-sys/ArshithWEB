@@ -12,10 +12,10 @@ export default function AdminSettings() {
   const [successMsg, setSuccessMsg] = useState(null);
 
   const [formState, setFormState] = useState({
-    company_name: 'Arshith Connect',
-    company_email: 'payroll@arshith.com',
-    company_phone: '+91 98765 43210',
-    company_address: 'Tech Center, HITEC City, Hyderabad, India',
+    company_name: '',
+    company_email: '',
+    company_phone: '',
+    company_address: '',
     daily_rate_denominator: 30,
     attendance_cutoff_day: 25,
     pf_wage_ceiling: 15000,

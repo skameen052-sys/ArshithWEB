@@ -38,7 +38,7 @@ export default function AdminAnnouncements() {
   // Form states
   const [title, setTitle] = useState('');
   const [message, setMessage] = useState('');
-  const [author, setAuthor] = useState('Admin Office');
+  const [author, setAuthor] = useState(() => getAdminIdentity() || '');
   const [priority, setPriority] = useState('Normal');
   const [announcementType, setAnnouncementType] = useState('General');
   const [recipientType, setRecipientType] = useState('All Employees');

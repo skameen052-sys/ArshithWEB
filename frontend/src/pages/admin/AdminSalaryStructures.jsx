@@ -23,17 +23,17 @@ export default function AdminSalaryStructures() {
   // Form state
   const [formState, setFormState] = useState({
     employee_id: '',
-    basic_salary: 20000,
-    hra: 8000,
-    other_allowances: 4000,
-    special_allowance: 0,
-    pf_applicable: true,
-    pf_wage_base: 18000,
+    basic_salary: '',
+    hra: '',
+    other_allowances: '',
+    special_allowance: '',
+    pf_applicable: false,
+    pf_wage_base: '',
     esi_applicable: false,
-    professional_tax: 200,
-    tds_monthly: 0,
-    effective_date: new Date().toISOString().split('T')[0],
-    reason: 'Annual Increment / Compensation Revision',
+    professional_tax: '',
+    tds_monthly: '',
+    effective_date: '',
+    reason: '',
   });
 
   const fetchStructures = async () => {

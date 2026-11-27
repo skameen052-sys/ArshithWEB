@@ -39,7 +39,7 @@ export default function TeamLeaderNavbar({ onToggleSidebar }) {
   })();
   const [imgError, setImgError] = useState(false);
   const tlName = storedUser?.name || storedUser?.fullName || 'Team Leader';
-  const tlEmail = storedUser?.email || 'teamlead@arshith.com';
+  const tlEmail = storedUser?.email || '';
   const tlPhoto = storedUser?.photoUrl || storedUser?.profile_photo || storedUser?.profilePhoto || storedUser?.avatar || '';
 
   return (

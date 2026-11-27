@@ -21,8 +21,8 @@ export default function AdminDepartments() {
 
   const [desigForm, setDesigForm] = useState({
     title: '',
-    department: 'Web Developer',
-    level: 'Mid',
+    department: '',
+    level: '',
     description: '',
   });
 

@@ -58,7 +58,7 @@ export default function HrProjectsDashboard({ activeTab = 'dashboard', onTabChan
   const [projectForm, setProjectForm] = useState({
     name: '',
     description: '',
-    department: 'Operations',
+    department: '',
     team_name: 'Core Team',
     team_leader: '',
     assigned_employees: [],
@@ -131,7 +131,7 @@ export default function HrProjectsDashboard({ activeTab = 'dashboard', onTabChan
 
   const [teamForm, setTeamForm] = useState({
     teamName: '',
-    department: 'Engineering',
+    department: '',
     description: '',
     leader: '',
     memberKeys: [],

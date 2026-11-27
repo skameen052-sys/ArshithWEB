@@ -101,8 +101,8 @@ export default function TeamLeaderDashboard({ activeTab = 'projects', onTabChang
       return null;
     }
   }, []);
-  const leaderName = storedUser?.name || storedUser?.fullName || 'Arshith';
-  const leaderEmail = storedUser?.email || 'teamlead@arshith.com';
+  const leaderName = storedUser?.name || storedUser?.fullName || 'Team Leader';
+  const leaderEmail = storedUser?.email || '';
 
   const showToast = (msg) => {
     setSuccessToast(msg);
