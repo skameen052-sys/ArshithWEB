@@ -32,12 +32,13 @@ export default defineConfig({
       '/api': {
         target: 'http://127.0.0.1:8000',
         changeOrigin: true,
+        ws: true,
         configure: (proxy) => {
           proxy.on('error', (err, _req, res) => {
-            // Silently handle backend offline without spamming console
+            // Gracefully handle if backend is not running yet
             if (res && typeof res.writeHead === 'function' && !res.headersSent) {
               res.writeHead(503, { 'Content-Type': 'application/json' });
-              res.end(JSON.stringify({ error: 'Backend server not running', code: 'ECONNREFUSED' }));
+              res.end(JSON.stringify({ error: 'FastAPI Backend offline', code: 'ECONNREFUSED' }));
             } else if (res && typeof res.destroy === 'function') {
               res.destroy();
             }

@@ -5,6 +5,7 @@
   "description": "Arshith Connect full-stack enterprise workforce platform",
   "scripts": {
     "dev": "npm --prefix frontend run dev",
+    "backend:dev": "cd backend && .venv\\Scripts\\python -m uvicorn app.main:app --host 127.0.0.1 --port 8000 --reload",
     "build": "npm --prefix frontend install && npm --prefix frontend run build && node scripts/prepare-dist.js",
     "start": "npm --prefix frontend run preview",
     "frontend:dev": "npm --prefix frontend run dev",
