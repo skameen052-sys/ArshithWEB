@@ -19,9 +19,8 @@ export default function AdminLogin() {
     }
   }, [navigate]);
 
-  // Admin credentials initialization: default to designated admin email with empty password
   const [formData, setFormData] = useState({
-    email: 'admin@arshith.com',
+    email: '',
     password: '',
   });
   const [showPassword, setShowPassword] = useState(false);
@@ -89,7 +88,7 @@ export default function AdminLogin() {
         {/* Admin Login Card */}
         <div className="auth-card">
           <PortalSwitcher active="admin" />
-          <form onSubmit={handleSubmit} noValidate>
+          <form onSubmit={handleSubmit} noValidate autoComplete="off">
             {errors.form && (
               <div
                 style={{

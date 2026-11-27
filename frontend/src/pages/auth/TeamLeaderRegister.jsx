@@ -13,9 +13,9 @@ export default function TeamLeaderRegister() {
     teamLeaderId: '',
     email: '',
     phone: '',
-    department: 'Engineering',
-    specialization: 'Mobile & Cloud Architecture',
-    experienceYears: '4+ Years',
+    department: '',
+    specialization: '',
+    experienceYears: '',
     password: '',
     confirmPassword: '',
   });

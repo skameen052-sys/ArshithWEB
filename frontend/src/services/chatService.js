@@ -11,6 +11,8 @@ let socketToken = null;
 let reconnectTimer = null;
 let pingTimer = null;
 let isUnloading = false;
+let wsFailures = 0;
+const MAX_WS_FAILURES = 2;
 const listeners = new Set();
 
 const getWsBaseUrl = () => {
@@ -280,9 +282,11 @@ export const chatService = {
     try {
       const token = localStorage.getItem('arshith_auth_token');
       if (!token) return 0;
-      chatService.connectWebSocket();
+      if (wsFailures < MAX_WS_FAILURES) {
+        chatService.connectWebSocket();
+      }
       const res = await api.get('/api/chat/unread-count');
-      return res.data.total_unread || 0;
+      return res.data?.total_unread || 0;
     } catch {
       return 0;
     }
@@ -334,6 +338,7 @@ export const chatService = {
       socket = nextSocket;
 
       nextSocket.onopen = () => {
+        wsFailures = 0;
         // Send a ping to keep connection warm & refresh presence
         if (reconnectTimer) {
           clearTimeout(reconnectTimer);
@@ -377,16 +382,16 @@ export const chatService = {
           clearInterval(pingTimer);
           pingTimer = null;
         }
-        // Auto-reconnect after 4 seconds if token still exists and page is not unloading
-        if (!isUnloading && localStorage.getItem('arshith_auth_token')) {
+        // Auto-reconnect if token exists, page not unloading, and not failed repeatedly
+        if (!isUnloading && localStorage.getItem('arshith_auth_token') && wsFailures < MAX_WS_FAILURES) {
           reconnectTimer = setTimeout(() => {
             chatService.connectWebSocket();
-          }, 4000);
+          }, 8000);
         }
       };
 
-      nextSocket.onerror = (err) => {
-        console.debug('Chat WebSocket error:', err);
+      nextSocket.onerror = () => {
+        wsFailures++;
       };
     } catch (e) {
       console.debug('Failed to initialize chat WebSocket:', e);

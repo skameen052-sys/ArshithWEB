@@ -22,7 +22,7 @@ export default function HrLogin() {
   }, [navigate]);
 
   const [formData, setFormData] = useState({
-    email: 'hr@arshith.com',
+    email: '',
     password: '',
   });
   const [showPassword, setShowPassword] = useState(false);
@@ -95,7 +95,7 @@ export default function HrLogin() {
         <div className="auth-card">
           <PortalSwitcher active="hr" />
 
-          <form onSubmit={handleSubmit} noValidate>
+          <form onSubmit={handleSubmit} noValidate autoComplete="off">
             {errors.form && (
               <div
                 style={{
@@ -125,7 +125,7 @@ export default function HrLogin() {
                   id="hr-email"
                   type="email"
                   className={`form-input-auth ${errors.email ? 'form-input-error' : ''}`}
-                  placeholder="hr@arshith.com"
+                  placeholder="Enter HR email"
                   value={formData.email}
                   onChange={(e) => {
                     setFormData({ ...formData, email: e.target.value });

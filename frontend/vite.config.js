@@ -33,10 +33,36 @@ export default defineConfig({
         target: 'http://127.0.0.1:8000',
         changeOrigin: true,
         ws: true,
+        configure: (proxy) => {
+          proxy.on('error', (err, _req, res) => {
+            // Silently handle backend offline without spamming console
+            if (res && typeof res.writeHead === 'function' && !res.headersSent) {
+              res.writeHead(503, { 'Content-Type': 'application/json' });
+              res.end(JSON.stringify({ error: 'Backend server not running', code: 'ECONNREFUSED' }));
+            } else if (res && typeof res.destroy === 'function') {
+              res.destroy();
+            }
+          });
+          proxy.on('proxyReqWs', (proxyReq, req, socket) => {
+            socket.on('error', () => {
+              // Suppress unhandled websocket error
+            });
+          });
+        },
       },
       '/static': {
         target: 'http://127.0.0.1:8000',
         changeOrigin: true,
+        configure: (proxy) => {
+          proxy.on('error', (err, _req, res) => {
+            if (res && typeof res.writeHead === 'function' && !res.headersSent) {
+              res.writeHead(404, { 'Content-Type': 'text/plain' });
+              res.end('Not Found');
+            } else if (res && typeof res.destroy === 'function') {
+              res.destroy();
+            }
+          });
+        },
       },
     },
   },

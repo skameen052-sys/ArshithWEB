@@ -21,7 +21,7 @@ export default function HrProjectsLogin() {
   }, [navigate]);
 
   const [formData, setFormData] = useState({
-    email: 'project.hr@arshith.com',
+    email: '',
     password: '',
   });
   const [showPassword, setShowPassword] = useState(false);
@@ -110,7 +110,7 @@ export default function HrProjectsLogin() {
             <span>Project Management & Team Leadership Portal</span>
           </div>
 
-          <form onSubmit={handleSubmit} noValidate>
+          <form onSubmit={handleSubmit} noValidate autoComplete="off">
             {errors.form && (
               <div
                 style={{
@@ -140,7 +140,7 @@ export default function HrProjectsLogin() {
                   id="proj-hr-email"
                   type="email"
                   className={`form-input-auth ${errors.email ? 'form-input-error' : ''}`}
-                  placeholder="project.hr@arshith.com"
+                  placeholder="Enter Project HR email"
                   value={formData.email}
                   onChange={(e) => {
                     setFormData({ ...formData, email: e.target.value });
@@ -165,7 +165,7 @@ export default function HrProjectsLogin() {
                   id="proj-hr-password"
                   type={showPassword ? 'text' : 'password'}
                   className={`form-input-auth ${errors.password ? 'form-input-error' : ''}`}
-                  placeholder="ProjectHr@123"
+                  placeholder="Enter password"
                   value={formData.password}
                   onChange={(e) => {
                     setFormData({ ...formData, password: e.target.value });

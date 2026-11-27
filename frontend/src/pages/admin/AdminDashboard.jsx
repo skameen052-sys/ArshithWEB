@@ -79,7 +79,7 @@ export default function AdminDashboard() {
 
   const storedUser = authService.getCurrentUser();
   const adminName = storedUser?.name || storedUser?.fullName || 'Administrator';
-  const adminEmail = storedUser?.email || 'admin@arshith.com';
+  const adminEmail = storedUser?.email || '';
 
   return (
     <div className="admin-dashboard-view admin-main-page animate-fade-in">

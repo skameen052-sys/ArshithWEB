@@ -15,14 +15,19 @@ export default function AdminSidebar({ onClose }) {
 
   useEffect(() => {
     let isMounted = true;
+    let consecutiveErrors = 0;
     const fetchUnread = async () => {
+      if (consecutiveErrors >= 2) return;
       try {
         const count = await chatService.getUnreadCount();
         if (isMounted) setUnreadCount(count);
-      } catch {}
+        consecutiveErrors = 0;
+      } catch {
+        consecutiveErrors++;
+      }
     };
     fetchUnread();
-    const interval = setInterval(fetchUnread, 8000);
+    const interval = setInterval(fetchUnread, 15000);
     return () => {
       isMounted = false;
       clearInterval(interval);

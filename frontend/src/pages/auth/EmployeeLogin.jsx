@@ -93,7 +93,7 @@ export default function EmployeeLogin() {
           <h1 className="auth-card-title">Welcome Back</h1>
           <p className="auth-card-desc">Sign in to manage your attendance & profile</p>
 
-          <form onSubmit={handleSubmit} noValidate>
+          <form onSubmit={handleSubmit} noValidate autoComplete="off">
             {errors.form && (
               <div
                 style={{

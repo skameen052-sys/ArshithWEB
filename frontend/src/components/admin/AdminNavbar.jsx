@@ -39,7 +39,7 @@ export default function AdminNavbar({ onToggleSidebar }) {
   })();
   const [imgError, setImgError] = useState(false);
   const adminName = storedUser?.name || 'Administrator';
-  const adminEmail = storedUser?.email || 'admin@arshith.com';
+  const adminEmail = storedUser?.email || '';
   const adminPhoto = storedUser?.photoUrl || storedUser?.profile_photo || storedUser?.profilePhoto || storedUser?.avatar || '';
 
   return (

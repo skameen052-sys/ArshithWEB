@@ -173,7 +173,7 @@ export default function TeamLeaderLogin() {
             </div>
           )}
 
-          <form onSubmit={handleSubmit}>
+          <form onSubmit={handleSubmit} autoComplete="off">
             {/* Email Field */}
             <div className="form-group">
               <label className="form-label" htmlFor="tl-email">Leader Email</label>
