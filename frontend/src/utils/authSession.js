@@ -113,9 +113,16 @@ export async function refreshAuthTokenIfPossible() {
         return null;
       }
 
+      const baseUrl = getApiBaseUrl();
+      if (!baseUrl) {
+        localStorage.setItem('arshith_auth_token', fbToken);
+        redirectingToLogin = false;
+        return fbToken;
+      }
+
       try {
         const res = await axios.post(
-          `${getApiBaseUrl()}/api/auth/refresh`,
+          `${baseUrl}/api/auth/refresh`,
           {
             firebase_token: fbToken,
             expected_role: storedRole || undefined,

@@ -220,14 +220,22 @@ export const authService = {
    * HR Login
    */
   async hrLogin({ email, password }) {
-    return this.adminLogin({ email, password });
+    const res = await this.adminLogin({ email, password });
+    localStorage.setItem('arshith_role', 'hr');
+    const u = { ...(res.admin || {}), role: 'hr' };
+    localStorage.setItem('arshith_user', JSON.stringify(u));
+    return { ...res, role: 'hr', user: u };
   },
 
   /**
    * Project HR Login
    */
   async hrProjectsLogin({ email, password }) {
-    return this.adminLogin({ email, password });
+    const res = await this.adminLogin({ email, password });
+    localStorage.setItem('arshith_role', 'hr_projects');
+    const u = { ...(res.admin || {}), role: 'hr_projects' };
+    localStorage.setItem('arshith_user', JSON.stringify(u));
+    return { ...res, role: 'hr_projects', user: u };
   },
 
   /**

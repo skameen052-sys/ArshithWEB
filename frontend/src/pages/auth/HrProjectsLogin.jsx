@@ -54,15 +54,11 @@ export default function HrProjectsLogin() {
     setIsLoading(true);
     setErrors((prev) => ({ ...prev, form: '' }));
     try {
-      const res = await authService.hrLogin({
+      const res = await authService.hrProjectsLogin({
         email: formData.email,
         password: formData.password,
       });
-      if (res?.role === 'hr_projects') {
-        navigate('/hr-projects/dashboard');
-      } else {
-        navigate('/hr/dashboard');
-      }
+      navigate('/hr-projects/dashboard');
     } catch (err) {
       setErrors((prev) => ({
         ...prev,
