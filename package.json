@@ -4,17 +4,10 @@
   "private": true,
   "description": "Arshith Connect full-stack enterprise workforce platform",
   "scripts": {
+    "dev": "npm --prefix frontend run dev",
     "build": "npm --prefix frontend install && npm --prefix frontend run build && node scripts/prepare-dist.js",
     "start": "npm --prefix frontend run preview",
-    "android": "react-native run-android",
-    "build:android": "cd android && gradlew.bat assembleDebug",
-    "functions:serve": "npm --prefix functions run serve",
     "frontend:dev": "npm --prefix frontend run dev",
     "frontend:build": "npm --prefix frontend run build"
-  },
-  "devDependencies": {
-    "@react-native-community/cli": "^20.2.0",
-    "@react-native-community/cli-platform-android": "^20.2.0",
-    "react-native": "^0.85.2"
   }
 }

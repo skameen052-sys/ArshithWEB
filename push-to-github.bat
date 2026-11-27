@@ -2,11 +2,10 @@
 cd /d "%~dp0"
 echo ========================================================
 echo   Pushing Arshith Connect to GitHub:
-echo   https://github.com/samkeerthana143/dashboards
+echo   https://github.com/skameen052-sys/ArshithWEB
 echo ========================================================
 echo.
-set "PATH=C:\Users\keert\AppData\Local\Programs\Git\cmd;%PATH%"
-git push -u origin main
+git push origin main
 echo.
 if %ERRORLEVEL% equ 0 (
     echo ========================================================
