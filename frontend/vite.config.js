@@ -32,7 +32,6 @@ export default defineConfig({
       '/api': {
         target: 'http://127.0.0.1:8000',
         changeOrigin: true,
-        ws: true,
         configure: (proxy) => {
           proxy.on('error', (err, _req, res) => {
             // Silently handle backend offline without spamming console
@@ -42,11 +41,6 @@ export default defineConfig({
             } else if (res && typeof res.destroy === 'function') {
               res.destroy();
             }
-          });
-          proxy.on('proxyReqWs', (proxyReq, req, socket) => {
-            socket.on('error', () => {
-              // Suppress unhandled websocket error
-            });
           });
         },
       },

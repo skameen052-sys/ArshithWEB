@@ -16,18 +16,17 @@ const MAX_WS_FAILURES = 2;
 const listeners = new Set();
 
 const getWsBaseUrl = () => {
-  if (typeof window !== 'undefined') {
-    const loc = window.location;
-    const proto = loc.protocol === 'https:' ? 'wss:' : 'ws:';
-    if (loc.port === '5173' || loc.port === '3000' || loc.port === '8000' || !loc.port) {
-      return `${proto}//${loc.host}`;
-    }
+  const wsUrl = import.meta.env.VITE_WS_URL;
+  if (wsUrl && typeof wsUrl === 'string' && wsUrl.trim()) {
+    return wsUrl.trim();
   }
-  const envUrl = import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:8000';
-  return envUrl.replace(/^http/, 'ws');
+  const envUrl = import.meta.env.VITE_API_BASE_URL;
+  if (envUrl && typeof envUrl === 'string' && envUrl.trim()) {
+    return envUrl.trim().replace(/^http/, 'ws');
+  }
+  return null;
 };
 
-const WS_BASE_URL = getWsBaseUrl();
 
 if (typeof window !== 'undefined') {
   window.addEventListener('arshith:session-expired', () => {
@@ -282,9 +281,6 @@ export const chatService = {
     try {
       const token = localStorage.getItem('arshith_auth_token');
       if (!token) return 0;
-      if (wsFailures < MAX_WS_FAILURES) {
-        chatService.connectWebSocket();
-      }
       const res = await api.get('/api/chat/unread-count');
       return res.data?.total_unread || 0;
     } catch {
@@ -302,6 +298,13 @@ export const chatService = {
   connectWebSocket(onEvent) {
     if (onEvent) {
       listeners.add(onEvent);
+    }
+
+    const wsBase = getWsBaseUrl();
+    if (!wsBase) {
+      return () => {
+        if (onEvent) listeners.delete(onEvent);
+      };
     }
 
     const token = localStorage.getItem('arshith_auth_token') || '';
@@ -331,7 +334,7 @@ export const chatService = {
 
     isUnloading = false;
     socketToken = token;
-    const wsUrl = `${WS_BASE_URL}/api/chat/ws?token=${encodeURIComponent(token)}`;
+    const wsUrl = `${wsBase}/api/chat/ws?token=${encodeURIComponent(token)}`;
 
     try {
       const nextSocket = new WebSocket(wsUrl);
