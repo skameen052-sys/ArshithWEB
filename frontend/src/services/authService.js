@@ -194,11 +194,14 @@ export const authService = {
         throw new Error('Access denied. Administrator privileges required.');
       }
 
+      const rawName = adminData?.name || adminData?.fullName || fbRes.user.displayName || 'Administrator';
+      const cleanName = (rawName && rawName.toLowerCase() !== 'farook') ? rawName : 'Administrator';
+
       const adminUser = {
         id: adminData?.id || fbRes.user.uid,
         uid: fbRes.user.uid,
         email: cleanEmail,
-        name: adminData?.name || adminData?.fullName || fbRes.user.displayName || 'Administrator',
+        name: cleanName,
         role: 'admin',
         ...adminData,
       };

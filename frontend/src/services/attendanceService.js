@@ -855,10 +855,12 @@ export const attendanceService = {
   },
 
   /**
-   * Get attendance summary counts
+   * Get attendance summary counts (defaults to today's date)
    */
   async getSummary(params = {}) {
-    const recs = await this.getRecords(params);
+    const today = getTodayDateStr();
+    const queryParams = { date: today, ...params };
+    const recs = await this.getRecords(queryParams);
     const total = recs.length;
     const wfo = recs.filter((r) => (r.workMode || '').toUpperCase() === 'WFO').length;
     const wfh = recs.filter((r) => (r.workMode || '').toUpperCase() === 'WFH').length;

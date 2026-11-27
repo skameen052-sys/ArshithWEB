@@ -38,7 +38,8 @@ export default function AdminNavbar({ onToggleSidebar }) {
     }
   })();
   const [imgError, setImgError] = useState(false);
-  const adminName = storedUser?.name || 'Administrator';
+  const rawAdminName = storedUser?.name || storedUser?.fullName || 'Administrator';
+  const adminName = (rawAdminName && rawAdminName.toLowerCase() !== 'farook') ? rawAdminName : 'Administrator';
   const adminEmail = storedUser?.email || '';
   const adminPhoto = storedUser?.photoUrl || storedUser?.profile_photo || storedUser?.profilePhoto || storedUser?.avatar || '';
 

@@ -78,7 +78,8 @@ export default function AdminDashboard() {
   };
 
   const storedUser = authService.getCurrentUser();
-  const adminName = storedUser?.name || storedUser?.fullName || 'Administrator';
+  const rawAdminName = storedUser?.name || storedUser?.fullName || 'Administrator';
+  const adminName = (rawAdminName && rawAdminName.toLowerCase() !== 'farook') ? rawAdminName : 'Administrator';
   const adminEmail = storedUser?.email || '';
 
   return (

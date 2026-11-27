@@ -13,12 +13,13 @@ export const dashboardService = {
    */
   async getAdminDashboard() {
     try {
+      const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(new Date());
       const [summary, leaves, holidays, announcements, recentAtt] = await Promise.allSettled([
-        attendanceService.getSummary(),
+        attendanceService.getSummary({ date: today }),
         leaveService.getLeaves(),
         holidayService.getHolidays(),
         announcementService.getAnnouncements(),
-        attendanceService.getRecords(),
+        attendanceService.getRecords({ date: today }),
       ]);
 
       const attSummary = summary.status === 'fulfilled' ? summary.value : {};
